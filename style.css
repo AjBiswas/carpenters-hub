@@ -2,6 +2,14 @@
   box-sizing: border-box;
 }
 
+/* lets --angle be smoothly animated as a real angle (not just swapped
+   instantly) for the button border light-trace further down */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
 img {
   -webkit-user-drag: none;
   user-drag: none;
@@ -449,19 +457,22 @@ html, body {
   transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s cubic-bezier(.22,1,.36,1);
 }
 
-/* the rotating ring (behind everything) and a solid fill just above it
-   that covers all but a thin 2px margin — so only that margin ever
-   shows the ring, with no mask-composite quirks to worry about */
+/* a point of light traces the button's border, looping continuously while
+   hovered — sits behind a solid fill (the ::after below) that covers
+   everything except a thin 2px margin, so only that margin ever shows the
+   light. Only the gradient's angle spins (via the --angle custom property)
+   — never the box itself, which would swing a wide button's corners way
+   out past its own edges as it turned. */
 .login-btn::before {
   content: "";
   position: absolute;
   inset: -2px;
   z-index: -2;
   border-radius: inherit;
-  background: conic-gradient(from 0deg, transparent 0%, transparent 78%, #f7dfa8 90%, #fff6e0 94%, #f7dfa8 98%, transparent 100%);
+  background: conic-gradient(from var(--angle), transparent 0%, transparent 78%, #f7dfa8 90%, #fff6e0 94%, #f7dfa8 98%, transparent 100%);
   opacity: 0;
   transition: opacity .35s ease;
-  animation: trace-ring 2.4s linear infinite;
+  animation: spin-angle 2.4s linear infinite;
   pointer-events: none;
 }
 
@@ -477,17 +488,14 @@ html, body {
 
 .login-btn:hover {
   transform: translateY(-2px);
-  box-shadow:
-    0 0 1.6cqw rgba(212,161,90,.5),
-    0 .5cqw 1.4cqw rgba(90,65,30,.28);
 }
 
 .login-btn:hover::before {
   opacity: 1;
 }
 
-@keyframes trace-ring {
-  to { transform: rotate(360deg); }
+@keyframes spin-angle {
+  to { --angle: 360deg; }
 }
 
 .login-btn:active {
@@ -587,6 +595,17 @@ html, body {
 
   .scene.light-on .card {
     transform: translate(-50%, -50%);
+  }
+
+  /* the centered card sits right over the lamp on a portrait screen — once
+     the light is on (and the cord isn't mid-drag), tuck the cord + ball
+     behind the frosted card so they don't cover the heading or sit on top
+     of the username field (where a tap would hit the ball and switch the
+     light back off). Tapping outside the card turns it off (script.js). */
+  .scene.light-on .cord-visual:not(.dragging),
+  .scene.light-on .ball:not(.dragging) {
+    z-index: 3;
+    pointer-events: none;
   }
 
   .card-label { font-size: 11px; }

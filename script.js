@@ -147,6 +147,19 @@ function onPointerUp(e) {
   clearCordLength();
 }
 
+// mobile: with the cord tucked behind the card (see style.css), a tap
+// anywhere outside the card switches the light back off
+const mobileQuery = window.matchMedia("(max-width: 700px)");
+frame.addEventListener("click", (e) => {
+  if (!mobileQuery.matches || !isOn() || dragging) return;
+  if (card.contains(e.target) || e.target === ball) return;
+  scene.classList.remove("light-on");
+  bgOn.style.opacity = "0";
+  card.style.opacity = "0";
+  hero.style.opacity = "1";
+  hint.style.opacity = "1";
+});
+
 ball.addEventListener("pointerdown", onPointerDown);
 ball.addEventListener("pointermove", onPointerMove);
 ball.addEventListener("pointerup", onPointerUp);
